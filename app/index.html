@@ -1111,8 +1111,9 @@ $('#rep').onclick=report;$('#rep2').onclick=report;
 
 /* ---------- backup ---------- */
 function backupData(){return JSON.stringify({app:'raizes',v:1,at:new Date().toISOString(),people:S.p,root:S.root,meta,docs},null,1)}
-$('#bkp').onclick=()=>{
-  const t=backupData();
+$('#bkp').onclick=async()=>{
+  const t=backupData(),fn=`raizes-${(S.p[S.root]?.name||'arvore').split(' ')[0].toLowerCase()}-${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.json`;
+  if(window.claude?.use){const d=await claude.use('downloads').catch(()=>null);if(d){try{await d.save({filename:fn,data:t});toast('Backup salvo')}catch(e){copy(t,'Backup copiado')}}else copy(t,'Backup copiado — cole num arquivo .json');return}
   try{const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`raizes-${(S.p[S.root]?.name||'arvore').split(' ')[0].toLowerCase()}-${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup baixado')}
   catch(e){copy(t,'Backup copiado')}
 };
